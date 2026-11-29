@@ -14,14 +14,9 @@
 /* right panel */
 .side { background: var(--transp-bg); border-radius: var(--radius); padding: 14px; overflow-y: auto; min-height: 0; display: flex; flex-direction: column; }
 .side > * { flex: none; }
-
-/* ===================================================================
-   THE TWO LOGS: the only things in the panel that change height.
-   Everything else keeps its own size; the two logs share whatever height is left.
-   They start equal (flex-grow 1 : 1). Dragging the bar between them (or arrow keys on it) moves height from one to
-   the other; the script stores the split as two flex-grow numbers. LOG_MIN_PX (script) = the smallest a log can get.
-   =================================================================== */
 .side .log { flex: 1 1 0; min-height: 60px; }        /* min-height here = the same safety limit as LOG_MIN_PX */
+/* THE TWO LOGS: the only things in the panel that change height. They share whatever height is left, start equal,
+   and the bar between them moves height from one to the other (script: LOG SPLITTER). */
 .side #log { margin-top: 12px; }
 .splitter { flex: none; height: 12px; margin: 2px 0; cursor: row-resize; display: flex; align-items: center; justify-content: center; touch-action: none; }
 .splitter::before { content: ""; width: 44px; height: 4px; border-radius: 2px; background: var(--line); transition: background .15s, width .15s; }
@@ -30,9 +25,8 @@
 
 /* ===================================================================
    STEP 8: JETSON PANEL (under the Cube log): SSH connection, camera script, its own log
-   display: contents = the section's rows and log sit directly in the side panel, so the Jetson log can share
-   height with the Cube log.
    =================================================================== */
+/* display: contents = the section's rows and log sit directly in the side panel, so the Jetson log can share height with the Cube log */
 .jetson { display: contents; }
 .jrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 28px; margin-bottom: 6px; }
 
@@ -161,6 +155,14 @@
           <button class="jbtn" id="jStart" type="button" disabled>Start cameras</button>
           <button class="jbtn" id="jStop" type="button" disabled>Stop cameras</button>
           <span class="jstate"><span class="dot" id="jCamDot"></span><span id="jCamText" aria-live="polite">Cameras: unknown</span></span>
+        </div>
+        <div class="jrow">
+          <label for="jFanMode">Fan mode</label>
+          <select class="jbtn" id="jFanMode" disabled>
+            <option value="auto" selected>Auto (Jetson)</option>
+            <option value="maximum">Maximum</option>
+          </select>
+          <span id="jFanModeText">Automatic (Jetson)</span>
         </div>
         <div class="log jlog" id="jlog" role="log" aria-live="polite" aria-label="Jetson log"><div class="none">No Jetson messages yet</div></div>
       </section>
@@ -386,7 +388,7 @@ drawControls();
 function drawTemps() {
   const d = backend.get_data();
   const show = (id, v, none) => { const el = $(id); el.textContent = v == null ? none : v.toFixed(1) + " °C"; el.classList.toggle("none", v == null); };
-  show("tWater", d.water_temp_c, "---"); show("tCpu", d.jetson_cpu_c, "none"); show("tGpu", d.jetson_gpu_c, "none");  show("tCube", d.board_temp_c, "---");
+  show("tWater", d.water_temp_c, "---"); show("tCpu", d.jetson_cpu_c, "---"); show("tGpu", d.jetson_gpu_c, "---");  show("tCube", d.board_temp_c, "---");
 }
 setInterval(drawTemps, 500);
 drawTemps();
@@ -620,37 +622,69 @@ setInterval(pollLog, 300);
    The buttons only ASK (like the arm button); the labels, the dots and which buttons work all follow backend.get_data().jetson.
    Stopping the cameras is allowed whenever we are connected and they are not already stopped, so a half-started script can always be restarted.
    =================================================================== */
+let camStateWas = null;                                    // the cameras state we last saw (null = nothing seen yet)
 function drawJetson() {
-  const j = backend.get_data().jetson || { ssh: "disconnected", cameras: "unknown" };
+  const d = backend.get_data();
+  const j = d.jetson || { ssh: "disconnected", cameras: "unknown" };
+  const cameraUrls = d.jetson_camera_urls;
+  if (Array.isArray(cameraUrls) && cameraUrls.length === SOURCES.length) {
+    let changed = false;
+    cameraUrls.forEach((url, i) => {
+      if (typeof url === "string" && SOURCES[i].url !== url) {
+        SOURCES[i].url = url;
+        changed = true;
+      }
+    });
+    if (changed) render();
+  }
+
+  // the cameras came back up (started again, or the Jetson reconnected): force every live box to
+  // reconnect, because the browser may be sitting on a dead stream that will never report an error
+  if (j.cameras === "running" && camStateWas !== "running" && j.ssh === "connected") {
+    boxes.forEach((box) => { if (box.url) connect(box, box.url); });
+  }
+  // the cameras were stopped: drop the streams so the boxes show "No signal" instead of a frozen last frame
+  if (j.cameras === "stopped" && camStateWas === "running") {
+    boxes.forEach((box) => {
+      if (!box.url) return;
+      clearTimeout(box.timer);
+      box.el.classList.add("nosignal");
+      box.img.style.display = "none";
+      box.img.removeAttribute("src");
+    });
+  }
+  camStateWas = j.cameras;
   const linked = j.ssh === "connected";
   setText($("jConnText"), SSH_TEXT[j.ssh] || j.ssh);
   $("jDot").className = "dot " + (SSH_DOT[j.ssh] || "");
-  setText($("jConn"), linked ? "Disconnect" : j.ssh === "connecting" ? "Connecting..." : "Connect to Jetson");
-  $("jConn").disabled = j.ssh === "connecting";
+  setText($("jConn"), linked ? "Disconnect" : j.ssh === "connecting" ? "Click to retry" : "Connect to Jetson");
+  $("jConn").disabled = false;                       // always clickable: a stuck attempt can always be re-issued
   const cam = linked ? j.cameras : "unknown";
   setText($("jCamText"), "Cameras: " + (CAM_TEXT[cam] || cam));
   $("jCamDot").className = "dot " + (CAM_DOT[cam] || "");
   $("jStart").disabled = !linked || cam === "running" || cam === "starting" || cam === "stopping";
   $("jStop").disabled = !linked || cam === "stopped" || cam === "stopping";
+  const fanMode = j.fan_mode || "auto";
+  const fanModeValue = fanMode.replace(/^(setting_|failed_)/, "");
+  const fanModeText = {
+    auto: "Automatic (Jetson)", maximum: "Maximum speed",
+    setting_auto: "Switching to Auto...", setting_maximum: "Switching to Maximum...",
+    failed_auto: "Auto mode failed", failed_maximum: "Maximum mode failed"
+  };
+  $("jFanMode").value = fanModeValue === "maximum" ? "maximum" : "auto";
+  $("jFanMode").disabled = !linked || fanMode.startsWith("setting_");
+  setText($("jFanModeText"), fanModeText[fanMode] || "Fan mode unknown");
 }
-$("jConn").onclick = () => { if ((backend.get_data().jetson || {}).ssh === "connected") backend.jetson_disconnect(); else backend.jetson_connect(); };
+$("jConn").onclick = () => {
+  const j = backend.get_data().jetson || {};
+  if (j.ssh === "connected") backend.jetson_disconnect();
+  else backend.jetson_connect();                     // disconnected, failed or mid-attempt: always (re)connect
+};
 $("jStart").onclick = () => backend.jetson_start_cameras();
 $("jStop").onclick = () => backend.jetson_stop_cameras();
+$("jFanMode").onchange = (e) => backend.jetson_set_fan_mode(e.target.value);
 setInterval(drawJetson, 200);
 drawJetson();
-
-$("oMove").onchange = (e) => { backend.opt.moving = e.target.checked; backend.flip = false; backend.tilt = false; };
-$("oStale").onchange = (e) => { backend.opt.stale = e.target.checked; };
-$("oStick").onchange = (e) => { backend.opt.stick = e.target.checked; };
-$("oNoJoy").onchange = (e) => { backend.opt.noJoy = e.target.checked; };
-$("oMsgs").onclick = () => { ["Cube: PreArm: Compass not healthy", "Cube: Low battery", "Cube: Leak detected", "LEAK DETECTED", "Cube: Mode change to ALT_HOLD"].forEach((m) => backend._ev(m)); };
-$("oJFail").onchange = (e) => { backend.opt.jFail = e.target.checked; };
-$("oJScript").onchange = (e) => { backend.opt.jScript = e.target.checked; };
-$("oJDrop").onclick = () => backend._jdrop();
-$("oJetson").onchange = (e) => { backend.opt.jetson = e.target.checked; };
-$("oFlip").onclick = () => { backend.flip = !backend.flip; backend.tilt = false; };
-$("oTilt").onclick = () => { backend.tilt = !backend.tilt; backend.flip = false; };
-$("oDeep").onclick = () => { backend.deep = !backend.deep; };
 </script>
 </body>
 </html>

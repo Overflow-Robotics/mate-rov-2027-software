@@ -24,7 +24,7 @@ const PAGES = [
   { href: "index.html",    name: "Dashboard",   blurb: "Cameras, controls and live data on one screen." },
   { href: "camera.html",   name: "Camera view", blurb: "One camera large, for a second monitor." },
   { href: "sensors.html",  name: "All sensors", blurb: "Every value the Cube reports." },
-  { href: "jetson.html",   name: "Jetson",      blurb: "SSH terminal, Jetson log and more (to be decided)." },
+  { href: "jetson.html",   name: "Jetson",      blurb: "Jetson status and a shortcut to its dashboard controls." },
   { href: "settings.html", name: "Settings",    blurb: "Joystick, Cube and calibration settings." },
 ];
 function buildNav() {
@@ -55,10 +55,10 @@ function buildNav() {
    url: null  = placeholder picture, so the page works with no cameras at all.
    =================================================================== */
 const SOURCES = [
-  { name: "Camera 1", url: "water_1.webp" },
-  { name: "Camera 2", url: "water_2.jpg" },
-  { name: "Camera 3", url: "water_3.jpg" },
-  { name: "Camera 4", url: "water_4.jpg" },
+  { name: "Camera 1", url: "http://192.168.137.132:8081/stream" },
+  { name: "Camera 2", url: "http://192.168.137.132:8082/stream" },
+  { name: "Camera 3", url: "http://192.168.137.132:8083/stream" },
+  { name: "Camera 4", url: "http://192.168.137.132:8084/stream" },
 ];
 const RETRY_MS = 3000;                       // how often a dead stream is retried
 const STORAGE_KEY = "rov.cameraSlots";       // remembers which camera is in which box after a reload

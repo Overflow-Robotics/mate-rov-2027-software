@@ -6,9 +6,8 @@
    process (live stream + POST commands), so every page sees the same Cube, joystick and Jetson.
    =================================================================== */
 /* ===================================================================
-   THE BACKEND (mock for now)
-   The page only talks to `backend`. get_data() returns the same keys as Cube.get_data() in cube.py
-   (only the ones used so far); the real backend will replace this class and nothing else changes.
+   The page talks to this backend, which sends commands to app.py and receives live state.
+   get_data() returns the keys used by the dashboard and Cube.get_data() in cube.py.
      get_data() -> { connected, armed, mode, mode_request, roll, pitch, yaw, depth, water_temp_c, jetson_cpu_c, jetson_gpu_c, sent, joystick_enabled, motors }   (null when there is no link or the data is stale)
                     roll and pitch in degrees (roll + = right side down, pitch + = nose up), yaw 0..360 like Cube.get_data(), depth in metres (positive = deeper)
                     water_temp_c comes from the Cube; jetson_cpu_c / jetson_gpu_c come from a separate Jetson service (null = not read)
@@ -26,16 +25,19 @@
    =================================================================== */
 const MODES = ["MANUAL", "STABILIZE", "ALT_HOLD", "SURFACE"];      // = allowed_modes in cube_settings.json
 /* ===================================================================
-   THE REAL BACKEND: talks to app.py. Same functions as MockBackend, so no page changes.
    Live data arrives as a stream (Server-Sent Events) and is kept here, so get_data() answers at once.
-   Commands are POSTs; they return at once and the REAL state comes back through the stream, like with the mock.
+   Commands are POSTs; their actual state comes back through the stream.
    =================================================================== */
 const NO_DATA = { connected: false, armed: null, mode: null, mode_request: null, roll: null, pitch: null, yaw: null, depth: null,depth_ekf: null,board_temp_c: null,
                   water_temp_c: null, jetson_cpu_c: null, jetson_gpu_c: null, sent: null, joystick_enabled: null, joystick_connected: null,
-                  motors: null, jetson: { ssh: "disconnected", cameras: "unknown" } };
+                  motors: null, jetson: { ssh: "disconnected", cameras: "unknown" }, jetson_camera_urls: null };
 class RemoteBackend {
   constructor() {
     this.d = null; this.events = []; this.jEvents = []; this.up = false; this.wasUp = false;
+    if (location.protocol === "file:") {
+      this.events.push("Run app.py and open http://localhost:5000 to control the Jetson");
+      return;
+    }
     const es = new EventSource("/api/stream");
     es.onmessage = (m) => {
       const p = JSON.parse(m.data);
@@ -55,8 +57,16 @@ class RemoteBackend {
   pop_events() { const e = this.events; this.events = []; return e; }
   jetson_pop_events() { const e = this.jEvents; this.jEvents = []; return e; }
   _post(path, body) {
+    const isJetson = path.startsWith("/api/jetson/");
+    const report = (message) => (isJetson ? this.jEvents : this.events).push(message);
     fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) })
-      .catch(() => this.events.push("Could not reach app.py: the command was not sent"));
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok || result.ok === false) {
+          report(result.error || `Command rejected (${response.status})`);
+        }
+      })
+      .catch(() => report("Could not reach app.py: the command was not sent"));
     return true;
   }
   arm() { return this._post("/api/arm"); }
@@ -67,8 +77,10 @@ class RemoteBackend {
   jetson_disconnect() { return this._post("/api/jetson/disconnect"); }
   jetson_start_cameras() { return this._post("/api/jetson/start_cameras"); }
   jetson_stop_cameras() { return this._post("/api/jetson/stop_cameras"); }
+  jetson_refresh_temperatures() { return this._post("/api/jetson/refresh_temperatures"); }
+  jetson_set_fan_mode(mode) { return this._post("/api/jetson/fan/mode", { mode }); }
 }
 
-/* Which one? Opened from the file system (double-click) or with ?mock in the address -> the mock. Served by app.py -> the real one. */
+/* Jetson commands require this page to be served by app.py. */
 const backend = new RemoteBackend();
 

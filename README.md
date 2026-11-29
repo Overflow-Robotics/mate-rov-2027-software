@@ -1,7 +1,7 @@
 # ROV dashboard: how to run
 
 Folder layout (all in ONE folder):
-    app.py  app_settings.json  cube.py  cube_settings.json  joy_main.py  joystick_settings.json  static/
+    app.py  app_settings.json  cube.py  jetson.py  cube_settings.json  joy_main.py  joystick_settings.json  static/
 
 Install once:    pip install -r requirements.txt
 Run:             python app.py         then open http://localhost:5000
@@ -12,8 +12,22 @@ Try it with no vehicle:
     2. python fake_cube.py          (own window)
     3. python app.py
 
-Open static/index.html by double-clicking (no app.py) and you get the MOCK backend with fake data and the "Mock controls" panel.
-Add ?mock to the address of a page served by app.py to get the mock there too.
+Open the dashboard at http://localhost:5000 after starting app.py. Do not open static/index.html directly; a file:// page
+cannot send control requests to app.py.
 
-Settings to fill in (marked CHECK in app_settings.json): Cube port, Jetson address / login / start-stop-check commands.
-Camera stream addresses: SOURCES in static/common.js.
+Jetson controls are on the dashboard served by app.py: SSH connect/disconnect, camera start/stop, CPU/GPU temperatures,
+Auto/Maximum fan modes, and four live camera streams. Start runs `start_all.sh` in an interactive SSH shell; Stop sends
+Ctrl+C and runs the configured cleanup command over a separate SSH channel. Automatic SSH connection retries while
+the configured SSH port is reachable, and cameras start on connect when `auto_start_cameras` is enabled.
+CPU/GPU temperatures refresh every second. Fan mode commands use sudo; Auto restores the Jetson's automatic control
+(`temp_control`, `pwm1_enable=2`, or `nvfancontrol`, depending on the device). Maximum stops `nvfancontrol` when
+available and sets PWM to 255 using the detected hwmon or legacy interface. The selected mode is reapplied after an
+SSH reconnect until you select another mode.
+
+Jetson host, username and password default to the values in app.py and can be overridden in app_settings.json. The
+`jetson.py` module owns the SSH connection and Jetson commands. The same SSH password is used for sudo; adjust the fan
+commands if your Jetson's fan interface differs.
+The browser connects to the configured camera ports directly, so the computer running the browser must be able to reach
+the Jetson on those ports.
+
+Camera ports and stream path, along with start/stop/check and temperature/fan commands, can be changed in app_settings.json.
