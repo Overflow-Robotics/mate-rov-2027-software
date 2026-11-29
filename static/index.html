@@ -96,6 +96,7 @@
 .sent { display: grid; grid-template-columns: repeat(5, 1fr); flex: 0 1 310px; text-align: center; row-gap: 2px; }
 .sent .k { color: var(--text); }
 .sent.off .v, .sent.none .v { color: var(--dim); }
+.moderow { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; font-size: 12px; }
 .joybtn { flex: none; border-radius: var(--radius-sm); height: 24px; padding: 0 8px; font-size: 11px; background: var(--box-dark); border: 1px solid var(--line); cursor: pointer; }
 .joybtn.is-off { border-color: var(--alert); color: var(--alert); }
 .joybtn:disabled { opacity: .45; cursor: not-allowed; }
@@ -141,6 +142,10 @@
       <div class="sent" id="sent" title="Sent to the Cube, from -1 to 1">
         <span class="k">surge</span><span class="k">sway</span><span class="k">heave</span><span class="k">yaw</span><span class="k">roll</span>
         <span class="v">---</span><span class="v">---</span><span class="v">---</span><span class="v">---</span><span class="v">---</span>
+      </div>
+      <div class="moderow">
+        <label for="driveSel">mode</label>
+        <select class="modesel" id="driveSel" aria-label="Driving mode" disabled></select>
       </div>
       <button class="joybtn" id="joyBtn" type="button">Disable joystick</button>
       </div>
@@ -405,7 +410,7 @@ function drawSent() {
   const jc = d.joystick_connected;                                     // true = plugged in, false = unplugged, null = unknown
   box.classList.toggle("off", d.joystick_enabled === false || jc === false);
   const dot = $("joyDot");
-  dot.className = "dot " + (jc === true ? "on" : jc === false ? "bad" : "");
+  dot.className = "dot " + (jc === true ? "joy-ok" : "joy-bad");       // green only when the backend says it is plugged in
   dot.title = jc === true ? "Joystick connected" : jc === false ? "Joystick NOT connected: zeros are sent and the vehicle is disarmed" : "Joystick: no data";
   vals.forEach((el, i) => { el.textContent = s ? (Math.round(s[i] * 10) / 10 + 0).toFixed(1) : "---"; });
   const btn = $("joyBtn"), off = d.joystick_enabled === false;
@@ -449,6 +454,19 @@ $("joyBtn").onclick = () => backend.set_joystick_enabled(backend.get_data().joys
 setInterval(drawSent, 100);
 drawSent();
 
+/* DRIVING MODE: the dropdown asks, the box always shows the mode the joystick reports it's not blind the actual state */
+const driveSel = $("driveSel");
+function drawDriveMode() {
+  const d = backend.get_data(), list = d.driving_modes || [];
+  if (list.length && driveSel.options.length !== list.length) {            // the list arrives after the joystick thread starts
+    driveSel.innerHTML = list.map((m) => `<option value="${m}">${m}</option>`).join("");
+  }
+  driveSel.disabled = !list.length;
+  if (d.driving_mode && document.activeElement !== driveSel) driveSel.value = d.driving_mode;   // don't fight the user while picking
+}
+driveSel.onchange = (e) => { backend.set_driving_mode(e.target.value); e.target.blur(); };    // blur so it follows the real mode again
+setInterval(drawDriveMode, 100);
+drawDriveMode();
 
 
 /* ===================================================================
@@ -672,19 +690,6 @@ $("jFan").oninput = (e) => setText($("jFanValue"), e.target.value + "%");
 $("jFanSet").onclick = () => backend.jetson_set_fan_speed(Number($("jFan").value));
 setInterval(drawJetson, 200);
 drawJetson();
-
-$("oMove").onchange = (e) => { backend.opt.moving = e.target.checked; backend.flip = false; backend.tilt = false; };
-$("oStale").onchange = (e) => { backend.opt.stale = e.target.checked; };
-$("oStick").onchange = (e) => { backend.opt.stick = e.target.checked; };
-$("oNoJoy").onchange = (e) => { backend.opt.noJoy = e.target.checked; };
-$("oMsgs").onclick = () => { ["Cube: PreArm: Compass not healthy", "Cube: Low battery", "Cube: Leak detected", "LEAK DETECTED", "Cube: Mode change to ALT_HOLD"].forEach((m) => backend._ev(m)); };
-$("oJFail").onchange = (e) => { backend.opt.jFail = e.target.checked; };
-$("oJScript").onchange = (e) => { backend.opt.jScript = e.target.checked; };
-$("oJDrop").onclick = () => backend._jdrop();
-$("oJetson").onchange = (e) => { backend.opt.jetson = e.target.checked; };
-$("oFlip").onclick = () => { backend.flip = !backend.flip; backend.tilt = false; };
-$("oTilt").onclick = () => { backend.tilt = !backend.tilt; backend.flip = false; };
-$("oDeep").onclick = () => { backend.deep = !backend.deep; };
 </script>
 </body>
 </html>

@@ -28,10 +28,14 @@ class Joystick:
         self.relay_states = [0] * 4      # the one sent to the cube
         self.arm_button = self.settings["arm_button"]
         self.arm_btn_wait = self.settings["arm_hold_seconds"]
+        self.mode_button = self.settings["driving_modes"]["mode_button"]
+        self.mode_button_prev = 0
         self.prev_value_arm = 0
         self.start_time = None
         self.arm_signal_sent = False
-
+        self.modes_list = self.settings["driving_modes"]["order"] 
+        self.modes_len = len(self.modes_list)
+        self.current_mode_id = self.modes_list.index(self.settings["driving_modes"]["default"])
         pygame.init()
         pygame.joystick.init()
         self.js = None
@@ -46,7 +50,8 @@ class Joystick:
             "Relay_2":0,
             "Relay_3":0,
             "Relay_4":0,
-            "Arm_toggle":0
+            "Arm_toggle":0,
+            "Mode":self.settings["driving_modes"]["default"],
         }
     def connect(self):
         idx = self.settings.get("joystick_index", 0)
@@ -72,6 +77,8 @@ class Joystick:
             self.message["roll"] = self.read_roll()
             self.relay_toggle(self.relay_buttons_indexes)
             self.message["Arm_toggle"] = self.arm_toggle()
+            self.cycle_modes()
+            self.message["Mode"] = self.modes_list[self.current_mode_id]
         except pygame.error as e:
             self.last_error = str(e)                  # shows WHY, e.g. "Invalid joystick hat"
             self.set_neutral()
@@ -131,6 +138,18 @@ class Joystick:
             self.message[n] = 0.0
         self.message["roll"] = 0.0
         self.message["Arm_toggle"] = 0
+    def cycle_modes(self):
+        value = self.js.get_button(self.mode_button)
+        if value == 0 and self.mode_button_prev == 1:
+            self.current_mode_id = (self.current_mode_id + 1) % self.modes_len
+            self.mode_button_prev = value
+        else: self.mode_button_prev = value
+    def set_driving_mode(self,mode):
+        if mode not in self.modes_list:return False
+        else: 
+            self.current_mode_id = self.modes_list.index(mode) 
+            return True
+     
 
 if __name__ == "__main__":
     joy = Joystick()
@@ -140,7 +159,7 @@ if __name__ == "__main__":
             m = joy.update()
             print(f"\rsurge:{m['surge']:+.2f} sway:{m['sway']:+.2f} heave:{m['heave']:+.2f} "
                   f"yaw:{m['yaw']:+.2f} roll:{m['roll']:+.1f} | relays:{m['Relay_1']}{m['Relay_2']}"
-                  f"{m['Relay_3']}{m['Relay_4']} | arm:{m['Arm_toggle']} | "
+                  f"{m['Relay_3']}{m['Relay_4']} | arm:{m['Arm_toggle']} | mode:{m["Mode"]} "
                   f"{'joystick OK' if joy.js else 'NO JOYSTICK'}   ", end="", flush=True)
             if m["Arm_toggle"]:
                 print("\n>>> ARM / DISARM requested")
