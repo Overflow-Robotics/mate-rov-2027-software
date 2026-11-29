@@ -73,6 +73,7 @@ class RemoteBackend {
   disarm() { return this._post("/api/disarm"); }
   set_mode(name) { return this._post("/api/mode", { name }); }
   set_joystick_enabled(on) { return this._post("/api/joystick", { enabled: on }); }
+  set_driving_mode(mode) {return this._post("/api/driving_mode", {name:mode})}
   jetson_connect() { return this._post("/api/jetson/connect"); }
   jetson_disconnect() { return this._post("/api/jetson/disconnect"); }
   jetson_start_cameras() { return this._post("/api/jetson/start_cameras"); }

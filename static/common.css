@@ -26,6 +26,8 @@
   --title: #FFF;        /* the "Overflow Robotics" title */
   --alert: #ff6b57;        /* problems: red text, bad dots, disarm button border */
   --amber: #f2b544;        /* warnings, armed dot, hold-to-arm bar */
+  --joy-connected: #3ddc84;      /* joystick dot: plugged in */
+  --joy-disconnected: #ff4d4f;   /* joystick dot: unplugged or no data */
   --letterbox: #000;       /* solid fill behind a live camera picture (so the stream shows at 100%, no background through it) */
   --transp-bg: rgba(10, 8, 16, .35);   /* see-through panels over the background image (side panel, empty camera boxes) */
   --switch-off: #3a3a44;   /* light-mode switch: track when off */
@@ -57,6 +59,8 @@ html[data-mode="light"] {
   --title: #c01515;
   --alert: #c0392b;
   --amber: #b86e00;
+  --joy-connected: #1e9e50;
+  --joy-disconnected: #d62f2f;
   --letterbox: #111;
   --transp-bg: rgba(255, 255, 255, .55);
   --switch-off: #c7cbd0;
@@ -132,6 +136,8 @@ button, select { font: inherit; color: inherit; letter-spacing: inherit; }
 .dot.wait { border-color: var(--amber); border-style: dashed; }
 .dot.on { background: var(--text); border-color: var(--text); }
 .dot.bad { background: var(--alert); border-color: var(--alert); }
+.dot.joy-ok { background: var(--joy-connected); border-color: var(--joy-connected); }
+.dot.joy-bad { background: var(--joy-disconnected); border-color: var(--joy-disconnected); }
 
 /* small buttons and a "dot + text" state */
 .jbtn { flex: none; height: 28px; padding: 0 10px; font-size: 12px; background: var(--inset-bg); border: var(--border-w) solid var(--line); border-radius: var(--radius-sm); cursor: pointer; }

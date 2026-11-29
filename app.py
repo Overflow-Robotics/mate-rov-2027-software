@@ -202,7 +202,9 @@ class Vehicle:
         pygame.event.pump()
         pygame.event.clear()
         return pygame.joystick.get_count() > self.joy.settings.get("joystick_index", 0), None
-
+    def _set_driving_mode(self,mode):
+        if self.joy == None:return False
+        else: return self.joy.set_driving_mode(mode)
     def _joystick_loop(self):
         from joy_main import Joystick
         self.joy = Joystick()
@@ -268,6 +270,7 @@ def create_app(vehicle, jetson, cube_log, jetson_log):
     @app.route("/")
     def index():
         return app.send_static_file("index.html")
+        print(app.url_map)
 
     def snapshot():
         """The same keys as MockBackend.get_data() in static/backend.js."""
@@ -278,6 +281,9 @@ def create_app(vehicle, jetson, cube_log, jetson_log):
         d["joystick_enabled"] = vehicle.joystick_enabled
         d["joystick_connected"] = vehicle.joystick_connected
         d["sent"] = list(vehicle.sent)
+        joy = vehicle.joy
+        d["driving_modes"] = list(joy.modes_list) if joy is not None else []
+        d["driving_mode"] = joy.modes_list[joy.current_mode_id] if joy is not None else None
         return d
 
     @app.route("/api/stream")
@@ -306,11 +312,16 @@ def create_app(vehicle, jetson, cube_log, jetson_log):
 
     @app.post("/api/mode")
     def mode():
-        return answer(vehicle.cube.set_mode((request.get_json(silent=True) or {}).get("name", "")))
+        return answer(vehicle.cube.set_mode(request.get_json(silent=True)or{}.get("name","")))
 
     @app.post("/api/joystick")
     def joystick():
         return answer(vehicle.set_joystick_enabled((request.get_json(silent=True) or {}).get("enabled", True)))
+    @app.post("/api/driving_mode")
+    def driving_mode():
+        name = (request.get_json(silent=True) or {}).get("name", "")
+        ok = vehicle._set_driving_mode(name)
+        return answer(ok)
 
     @app.post("/api/jetson/<action>")
     def jetson_action(action):

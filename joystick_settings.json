@@ -10,7 +10,16 @@
     "heave": {"axis": 1, "invert": true,  "deadzone": 0.30, "scale": 1.0},
     "yaw":   {"axis": 0, "invert": false, "deadzone": 0.30, "scale": 1.0}
   },
-
+  "driving_modes": {
+  "mode_button": 9,
+  "default": "normal",
+  "order": ["normal", "reverse", "side"],
+  "modes": {
+    "normal":  {"surge": ["surge", 1],  "sway": ["sway", 1],  "heave": ["heave", 1], "yaw": ["yaw", 1], "roll": ["roll", 1]},
+    "reverse": {"surge": ["surge", -1], "sway": ["sway", -1], "heave": ["heave", 1], "yaw": ["yaw", 1], "roll": ["roll", -1]},
+    "side":    {"surge": ["sway", -1],  "sway": ["surge", 1],  "heave": ["heave", 1], "yaw": ["yaw", 1], "roll": ["roll", 1]}
+    }
+  },
   "roll": {
     "_help": "D-pad left/right gives roll = -1 / 0 / +1. hat = which D-pad (usually 0). scale = roll strength.",
     "hat_subindex": 0,
