@@ -65,7 +65,7 @@
    STEP 3: ARM AND MODE ROW (top of the right panel)
    =================================================================== */
 .controls { display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--line);
-  font-size: clamp(11px, 0.64vw, 13px); }          /* the whole row (button, status, list, current mode) scales with this one size */
+  font-size: clamp(12px, 0.72vw, 14px);}          /* the whole row (button, status, list, current mode) scales with this one size */
 .field { display: grid; gap: 4px; min-width: 0; }
 .field > .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* hidden for the eye, still read by screen readers */
 .value { min-height: 32px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -87,21 +87,25 @@
 /* ===================================================================
    STEP 4: ATTITUDE (roll, pitch, yaw as vehicle drawings, compact size)
    =================================================================== */
-.temps { display: flex; justify-content: center; gap: clamp(10px, 1.2vw, 22px); margin-top: 10px; white-space: nowrap; font-size: clamp(12px, 0.9vw, 14px); }
-.temp { display: flex; gap: 6px; align-items: baseline; }
-.temp .k { color: var(--text); }
-.temp .v.none { color: var(--dim); }
+.temps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; white-space: nowrap; font-size: 14px; text-align: center; }
+.temp { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.temp .k, .sent .k { text-transform: uppercase; letter-spacing: .04em; font-size: .86em; }
+.temp .v, .sent .v { font-size: 14px;letter-spacing: 5px; font-family: 'Chakra Petch'; }
 .sentrow { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; }
-.sent { display: grid; grid-template-columns: repeat(5, 1fr); flex: 0 1 310px; text-align: center; row-gap: 2px; }
+.sent { display: grid; grid-template-columns: repeat(5, 1fr); flex: 0 1 310px; text-align: center; row-gap: 2px; font-size: 14px; }
 .sent .k { color: var(--text); }
 .sent.off .v, .sent.none .v { color: var(--dim); }
-.moderow { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; font-size: 12px; }
-.joybtn { flex: none; border-radius: var(--radius-sm); height: 24px; padding: 0 8px; font-size: 11px; background: var(--box-dark); border: 1px solid var(--line); cursor: pointer; }
-.joybtn.is-off { border-color: var(--alert); color: var(--alert); }
-.joybtn:disabled { opacity: .45; cursor: not-allowed; }
+.joyside { flex: none; display: flex; flex-direction: column; gap: 4px; width: 112px; }
+.moderow { display: flex; align-items: center; gap: 4px; }
+.moderow label { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--dim); }
+.moderow .modesel { flex: 1; min-width: 0; width: auto; height: 22px; font-size: 11px; padding: 0 2px; }
+.joybtn { flex: none; border-radius: var(--radius-sm); height: 22px; padding: 0 6px; font-size: 11px; 
+background: var(--box-dark); border: 1px solid var(--line); cursor: pointer; }
 .motors { display: block; width: 100%; max-width: 480px; margin: 10px auto 0; aspect-ratio: 480 / 132; }
 .attitude { display: block; width: 100%; max-width: 480px; margin: 12px auto 0; aspect-ratio: 480 / 96; }
 
+.jfan { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.jfan #jFanModeText:empty { display: none; }
 
 
 @media (max-width: 900px) {
@@ -137,37 +141,39 @@
         <div class="temp"><span class="k">Jetson GPU</span><span class="v" id="tGpu">none</span></div>
       </div>
       <div class="sentrow">
-      <span class="dot" id="joyDot"></span>
-      <div class="sent" id="sent" title="Sent to the Cube, from -1 to 1">
-        <span class="k">surge</span><span class="k">sway</span><span class="k">heave</span><span class="k">yaw</span><span class="k">roll</span>
-        <span class="v">---</span><span class="v">---</span><span class="v">---</span><span class="v">---</span><span class="v">---</span>
-      </div>
-      <div class="moderow">
-        <label for="driveSel">mode</label>
-        <select class="modesel" id="driveSel" aria-label="Driving mode" disabled></select>
-      </div>
-      <button class="joybtn" id="joyBtn" type="button">Disable joystick</button>
+        <span class="dot" id="joyDot"></span>
+        <div class="sent" id="sent" title="Sent to the Cube, from -1 to 1">
+          <span class="k">surge</span><span class="k">sway</span><span class="k">heave</span><span class="k">yaw</span><span class="k">roll</span>
+          <span class="v">---</span><span class="v">---</span><span class="v">---</span><span class="v">---</span><span class="v">---</span>
+        </div>
+        <div class="joyside">
+          <div class="moderow">
+            <label for="driveSel">mode</label>
+            <select class="modesel" id="driveSel" aria-label="Driving mode" disabled></select>
+          </div>
+          <button class="joybtn" id="joyBtn" type="button">Disable joystick</button>
+        </div>
       </div>
       <canvas class="motors" id="motors" width="480" height="132" role="img" aria-label="Motor outputs"></canvas>
       <div class="log" id="log" role="log" aria-live="polite" aria-label="Cube log"><div class="none">No messages yet</div></div>
       <div class="splitter" id="logSplit" role="separator" aria-orientation="horizontal" aria-label="Resize the Cube and Jetson logs" tabindex="0" title="Drag to resize the logs, double-click to make them equal"></div>
       <section class="jetson" aria-label="Jetson Nano">
-        <div class="jrow">
+                <div class="jrow">
           <button class="jbtn" id="jConn" type="button">Connect to Jetson</button>
           <span class="jstate"><span class="dot" id="jDot"></span><span id="jConnText" aria-live="polite">Disconnected</span></span>
+          <span class="jfan">
+            <label for="jFanMode">Fan</label>
+            <select class="jbtn" id="jFanMode" disabled>
+              <option value="auto" selected>Auto</option>
+              <option value="maximum">Max</option>
+            </select>
+            <span id="jFanModeText" aria-live="polite"></span>
+          </span>
         </div>
         <div class="jrow">
           <button class="jbtn" id="jStart" type="button" disabled>Start cameras</button>
           <button class="jbtn" id="jStop" type="button" disabled>Stop cameras</button>
-          <span class="jstate"><span class="dot" id="jCamDot"></span><span id="jCamText" aria-live="polite">Cameras: unknown</span></span>
-        </div>
-        <div class="jrow">
-          <label for="jFanMode">Fan mode</label>
-          <select class="jbtn" id="jFanMode" disabled>
-            <option value="auto" selected>Auto (Jetson)</option>
-            <option value="maximum">Maximum</option>
-          </select>
-          <span id="jFanModeText">Automatic (Jetson)</span>
+          <span class="jstate"><span class="dot" id="jCamDot"></span><span id="jCamText" aria-live="polite">unknown</span></span>
         </div>
         <div class="log jlog" id="jlog" role="log" aria-live="polite" aria-label="Jetson log"><div class="none">No Jetson messages yet</div></div>
       </section>
@@ -678,7 +684,7 @@ function drawJetson() {
   setText($("jConn"), linked ? "Disconnect" : j.ssh === "connecting" ? "Click to retry" : "Connect to Jetson");
   $("jConn").disabled = false;                       // always clickable: a stuck attempt can always be re-issued
   const cam = linked ? j.cameras : "unknown";
-  setText($("jCamText"), "Cameras: " + (CAM_TEXT[cam] || cam));
+  setText($("jCamText"), CAM_TEXT[cam] || cam);
   $("jCamDot").className = "dot " + (CAM_DOT[cam] || "");
   $("jStart").disabled = !linked || cam === "running" || cam === "starting" || cam === "stopping";
   $("jStop").disabled = !linked || cam === "stopped" || cam === "stopping";
@@ -691,7 +697,7 @@ function drawJetson() {
   };
   $("jFanMode").value = fanModeValue === "maximum" ? "maximum" : "auto";
   $("jFanMode").disabled = !linked || fanMode.startsWith("setting_");
-  setText($("jFanModeText"), fanModeText[fanMode] || "Fan mode unknown");
+  setText($("jFanModeText"), fanMode.startsWith("setting_") ? "Switching…" : fanMode.startsWith("failed_") ? "Failed" : "");
 }
 $("jConn").onclick = () => {
   const j = backend.get_data().jetson || {};

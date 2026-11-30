@@ -15,6 +15,8 @@
   font-style: normal;
   font-display: swap; /* Keeps text visible while the font loads */
 }
+@font-face { font-family: "Chakra Petch"; src: url("./fonts/ChakraPetch-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Chakra Petch"; src: url("./fonts/ChakraPetch-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
 :root {
   color-scheme: dark;
   --page: #000;            /* page background */
@@ -36,7 +38,14 @@
   --on-light: #000;        /* text on a button filled with --text */
   --focus: #fff;  
   --top-bar-h: 30px;
-  --top-bar-bg:#30193b;       /* keyboard focus ring */
+  --top-bar-bg:#30193b;  
+  /* for gamified look */
+  --hud: #e07cff;
+  --hud-edge: rgba(157, 107, 255, .55); 
+  --value: #dff9ff;
+  --side-bg: rgba(8, 8, 22, .74);
+  --c-tube: #5ee6ff;
+  --c-line: #6b58a8;    /* keyboard focus ring */
 
   /* colors used inside the canvas drawings (attitude, depth, motors) */
   --c-line: #6a6a6a;       /* rings and thin lines */
@@ -134,7 +143,7 @@ button, select { font: inherit; color: inherit; letter-spacing: inherit; }
 /* status dots (hollow = off, filled white = on, red = problem, dashed amber = waiting) */
 .dot { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--dim); flex: none; }
 .dot.wait { border-color: var(--amber); border-style: dashed; }
-.dot.on { background: var(--text); border-color: var(--text); }
+.dot.on { background: var(--joy-connected); border-color: var(--joy-connected); }
 .dot.bad { background: var(--alert); border-color: var(--alert); }
 .dot.joy-ok { background: var(--joy-connected); border-color: var(--joy-connected); }
 .dot.joy-bad { background: var(--joy-disconnected); border-color: var(--joy-disconnected); }
@@ -153,10 +162,49 @@ button, select { font: inherit; color: inherit; letter-spacing: inherit; }
 .log .t { color: var(--dim); flex: none; }
 .log .warn { color: var(--amber); }
 .log .err { color: var(--alert); }
-
-.v {
-  color: white;
+.v {color: white;}
+/* angled corners, uppercase */
+.armbtn, .jbtn, .joybtn, .modesel, .slot .src select {
+  font-family: "Chakra Petch", sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+  border: 1px solid var(--hud-edge); border-radius: 0;
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
 }
+/* states styling*/
+.value {
+  font-family: "Chakra Petch", sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+}
+.jstate {
+  font-family: "Chakra Petch", sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; font-size: 10px;
+}
+html:not([data-mode="light"]) :is(.armbtn, .jbtn, .joybtn, .modesel, .slot .src select) { background: rgba(18, 14, 40, .85); }
+:is(.armbtn, .jbtn, .joybtn, .modesel):hover:not(:disabled) { border-color: var(--hud); box-shadow: inset 0 0 10px rgba(94, 230, 255, .35); }
+.armbtn { border-color: var(--amber); color: var(--amber); }
+.joybtn { font-size: 10px; letter-spacing: 0; white-space: nowrap; }
+.modesel { letter-spacing: 0; }
+
+/* side panel and camera boxes: cut corners, thin glowing edge */
+.side { border: 1px solid var(--hud-edge); border-radius: 0;
+  clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); }
+.slot { border-radius: 0; box-shadow: inset 0 0 0 1px var(--hud-edge);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
+.controls { border-bottom-color: var(--hud-edge); }
+
+/* labels and live values */
+.temp .k, .sent .k { font-family: "Chakra Petch", sans-serif; font-weight: 600; letter-spacing: .14em; }
+.temp .v, .sent .v { color: var(--hud); }
+/* html:not([data-mode="light"]) :is(.temp .v, .sent .v) {  } */
+
+/* logs coloured left edge */
+.log { border-radius: 0; border: none; border-left: 2px solid var(--hud-edge); }
+html:not([data-mode="light"]) .log { background: rgba(0, 0, 0, .42); }
+.jlog { border-left-color: var(--hud-edge); }
+
+/* status dots glow */
+.dot.joy-ok, .dot.on { box-shadow: 0 0 8px var(--joy-connected); }
+.dot.joy-bad, .dot.bad { box-shadow: 0 0 8px var(--joy-disconnected); }
+/* top bar links */
+.nav, .nav a, .nav span { font-family: "Chakra Petch", sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; font-size: 12px; }
+.topbar { border-bottom-color: var(--hud-edge); }
 @media (max-width: 900px) {
   body { overflow: auto; }
   .app { height: auto; }

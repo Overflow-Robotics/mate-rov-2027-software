@@ -312,7 +312,7 @@ def create_app(vehicle, jetson, cube_log, jetson_log):
 
     @app.post("/api/mode")
     def mode():
-        return answer(vehicle.cube.set_mode(request.get_json(silent=True)or{}.get("name","")))
+        return answer(vehicle.cube.set_mode((request.get_json(silent=True) or {}).get("name", "")))
 
     @app.post("/api/joystick")
     def joystick():
