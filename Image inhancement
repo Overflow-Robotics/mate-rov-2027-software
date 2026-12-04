@@ -1,0 +1,632 @@
+
+import cv2
+import numpy as np
+import csv
+import os
+import time
+from datetime import datetime
+
+
+# ============================================================
+# 1. CONFIGURATION
+# ============================================================
+
+# Get the directory containing this Python file
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Define folders relative to main.py
+INPUT_FOLDER = os.path.join(BASE_DIR, "input_images")
+OUTPUT_FOLDER = os.path.join(BASE_DIR, "overflow_experiment")
+
+# Auto brightness
+TARGET_BRIGHTNESS = 110.0
+MIN_GAIN = 0.6
+MAX_GAIN = 2.0
+GAIN_RESPONSE = 0.15
+
+# Red-Blue compensation
+RED_BLUE_STRENGTH = 0.35
+
+# CLAHE + Gamma
+CLAHE_CLIP_LIMIT = 1.5
+CLAHE_TILE_GRID_SIZE = (8, 8)
+CLAHE_STRENGTH = 0.4
+GAMMA = 0.90
+
+# Dashboard
+PANEL_WIDTH = 360
+PANEL_IMAGE_HEIGHT = 270
+PANEL_HEADER_HEIGHT = 32
+PANEL_METRICS_HEIGHT = 76
+PANEL_HEIGHT = (
+    PANEL_HEADER_HEIGHT
+    + PANEL_IMAGE_HEIGHT
+    + PANEL_METRICS_HEIGHT
+)
+
+
+# ============================================================
+# 2. CREATE FOLDERS
+# ============================================================
+
+os.makedirs(INPUT_FOLDER, exist_ok=True)
+os.makedirs(OUTPUT_FOLDER, exist_ok=True)
+
+
+# ============================================================
+# 3. IMAGE METRICS
+# ============================================================
+
+def calculate_metrics(image):
+
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+
+    return {
+        "brightness": float(np.mean(gray)),
+        "contrast": float(np.std(gray)),
+        "blue_mean": float(np.mean(image[:, :, 0])),
+        "green_mean": float(np.mean(image[:, :, 1])),
+        "red_mean": float(np.mean(image[:, :, 2]))
+    }
+
+
+# ============================================================
+# 4. STAGE 1: AUTO BRIGHTNESS
+# ============================================================
+
+def auto_brightness(image, previous_gain):
+
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    current_brightness = float(np.mean(gray))
+
+    desired_gain = TARGET_BRIGHTNESS / (current_brightness + 1e-6)
+
+    desired_gain = np.clip(
+        desired_gain,
+        MIN_GAIN,
+        MAX_GAIN
+    )
+
+    new_gain = (
+        previous_gain * (1.0 - GAIN_RESPONSE)
+        + desired_gain * GAIN_RESPONSE
+    )
+
+    adjusted = image.astype(np.float32) * new_gain
+
+    adjusted = np.clip(
+        adjusted,
+        0,
+        255
+    ).astype(np.uint8)
+
+    return adjusted, float(new_gain)
+
+
+# ============================================================
+# 5. STAGE 2: GRAY WORLD
+# ============================================================
+
+def gray_world(image):
+
+    image_float = image.astype(np.float32)
+
+    blue_mean = np.mean(image_float[:, :, 0])
+    green_mean = np.mean(image_float[:, :, 1])
+    red_mean = np.mean(image_float[:, :, 2])
+
+    target_mean = (
+        blue_mean + green_mean + red_mean
+    ) / 3.0
+
+    blue_gain = target_mean / (blue_mean + 1e-6)
+    green_gain = target_mean / (green_mean + 1e-6)
+    red_gain = target_mean / (red_mean + 1e-6)
+
+    image_float[:, :, 0] *= blue_gain
+    image_float[:, :, 1] *= green_gain
+    image_float[:, :, 2] *= red_gain
+
+    return np.clip(
+        image_float,
+        0,
+        255
+    ).astype(np.uint8)
+
+
+# ============================================================
+# 6. STAGE 3: RED-BLUE COMPENSATION
+# ============================================================
+
+def red_blue_compensation(image):
+
+    image_float = image.astype(np.float32)
+
+    blue_mean = np.mean(image_float[:, :, 0])
+    red_mean = np.mean(image_float[:, :, 2])
+
+    ratio = blue_mean / (red_mean + 1e-6)
+
+    red_gain = 1.0 + RED_BLUE_STRENGTH * (ratio - 1.0)
+
+    red_gain = np.clip(
+        red_gain,
+        1.0,
+        1.3
+    )
+
+    image_float[:, :, 2] *= red_gain
+
+    return np.clip(
+        image_float,
+        0,
+        255
+    ).astype(np.uint8)
+
+
+# ============================================================
+# 7. STAGE 4: CLAHE + GAMMA CORRECTION
+# ============================================================
+
+def apply_clahe_gamma(image):
+
+    lab = cv2.cvtColor(
+        image,
+        cv2.COLOR_BGR2LAB
+    )
+
+    luminance, a_channel, b_channel = cv2.split(lab)
+
+    clahe = cv2.createCLAHE(
+        clipLimit=CLAHE_CLIP_LIMIT,
+        tileGridSize=CLAHE_TILE_GRID_SIZE
+    )
+
+    clahe_luminance = clahe.apply(luminance)
+
+    enhanced_luminance = cv2.addWeighted(
+        luminance,
+        1.0 - CLAHE_STRENGTH,
+        clahe_luminance,
+        CLAHE_STRENGTH,
+        0
+    )
+
+    normalized = enhanced_luminance.astype(
+        np.float32
+    ) / 255.0
+
+    gamma_corrected = np.power(
+        normalized,
+        GAMMA
+    )
+
+    gamma_corrected = np.clip(
+        gamma_corrected * 255.0,
+        0,
+        255
+    ).astype(np.uint8)
+
+    enhanced_lab = cv2.merge([
+        gamma_corrected,
+        a_channel,
+        b_channel
+    ])
+
+    return cv2.cvtColor(
+        enhanced_lab,
+        cv2.COLOR_LAB2BGR
+    )
+
+
+# ============================================================
+# 8. DASHBOARD PANEL
+# ============================================================
+
+def create_panel(title, image, metrics, processing_time=None):
+
+    resized = cv2.resize(
+        image,
+        (PANEL_WIDTH, PANEL_IMAGE_HEIGHT)
+    )
+
+    panel = np.zeros(
+        (PANEL_HEIGHT, PANEL_WIDTH, 3),
+        dtype=np.uint8
+    )
+
+    cv2.putText(
+        panel,
+        title,
+        (10, 23),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        0.55,
+        (255, 255, 255),
+        2
+    )
+
+    panel[
+        PANEL_HEADER_HEIGHT:
+        PANEL_HEADER_HEIGHT + PANEL_IMAGE_HEIGHT,
+        :
+    ] = resized
+
+    metrics_y = PANEL_HEADER_HEIGHT + PANEL_IMAGE_HEIGHT
+
+    line1 = (
+        f"Brightness: {metrics['brightness']:.1f}  "
+        f"Contrast: {metrics['contrast']:.1f}"
+    )
+
+    line2 = (
+        f"B: {metrics['blue_mean']:.1f}  "
+        f"G: {metrics['green_mean']:.1f}  "
+        f"R: {metrics['red_mean']:.1f}"
+    )
+
+    if processing_time is None:
+        line3 = "Processing time: N/A"
+    else:
+        line3 = f"Processing time: {processing_time:.2f} ms"
+
+    for i, line in enumerate([line1, line2, line3]):
+
+        cv2.putText(
+            panel,
+            line,
+            (10, metrics_y + 22 + i * 23),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.42,
+            (255, 255, 255),
+            1
+        )
+
+    return panel
+
+
+# ============================================================
+# 9. CREATE FIVE-SECTION DASHBOARD
+# ============================================================
+
+def create_dashboard(images, metrics_list, times):
+
+    titles = [
+        "1. ORIGINAL",
+        "2. AUTO BRIGHTNESS",
+        "3. GRAY WORLD",
+        "4. RED-BLUE COMPENSATION",
+        "5. COMPLETE PIPELINE + CLAHE"
+    ]
+
+    panels = []
+
+    for i in range(5):
+
+        processing_time = None if i == 0 else times[i - 1]
+
+        panel = create_panel(
+            titles[i],
+            images[i],
+            metrics_list[i],
+            processing_time
+        )
+
+        panels.append(panel)
+
+    blank_panel = np.zeros_like(panels[0])
+
+    top_row = np.hstack((
+        panels[0],
+        panels[1],
+        panels[2]
+    ))
+
+    bottom_row = np.hstack((
+        panels[3],
+        panels[4],
+        blank_panel
+    ))
+
+    return np.vstack((
+        top_row,
+        bottom_row
+    ))
+
+
+# ============================================================
+# 10. PROCESS ONE IMAGE
+# ============================================================
+
+def process_image(image_path, csv_writer):
+
+    filename = os.path.basename(image_path)
+    image_name = os.path.splitext(filename)[0]
+
+    print(f"\nProcessing: {filename}")
+
+    # Read the original image
+    original = cv2.imread(image_path)
+
+    if original is None:
+        print("Could not read this image. Skipping.")
+        return True
+
+    # --------------------------------------------------------
+    # STAGE 1: AUTO BRIGHTNESS
+    # --------------------------------------------------------
+
+    start = time.perf_counter()
+
+    # Each independent image starts with gain = 1
+    brightness_image, gain = auto_brightness(
+        original,
+        1.0
+    )
+
+    auto_time = (time.perf_counter() - start) * 1000
+
+    # --------------------------------------------------------
+    # STAGE 2: GRAY WORLD
+    # --------------------------------------------------------
+
+    start = time.perf_counter()
+
+    gray_world_image = gray_world(
+        brightness_image
+    )
+
+    gray_world_time = (time.perf_counter() - start) * 1000
+
+    # --------------------------------------------------------
+    # STAGE 3: RED-BLUE COMPENSATION
+    # --------------------------------------------------------
+
+    start = time.perf_counter()
+
+    red_blue_image = red_blue_compensation(
+        gray_world_image
+    )
+
+    red_blue_time = (time.perf_counter() - start) * 1000
+
+    # --------------------------------------------------------
+    # STAGE 4: CLAHE + GAMMA
+    # --------------------------------------------------------
+
+    start = time.perf_counter()
+
+    final_image = apply_clahe_gamma(
+        red_blue_image
+    )
+
+    clahe_time = (time.perf_counter() - start) * 1000
+
+    total_time = (
+        auto_time
+        + gray_world_time
+        + red_blue_time
+        + clahe_time
+    )
+
+    times = [
+        auto_time,
+        gray_world_time,
+        red_blue_time,
+        clahe_time,
+        total_time
+    ]
+
+    # --------------------------------------------------------
+    # COLLECT ALL FIVE IMAGES
+    # --------------------------------------------------------
+
+    images = [
+        original,
+        brightness_image,
+        gray_world_image,
+        red_blue_image,
+        final_image
+    ]
+
+    metrics_list = [
+        calculate_metrics(img)
+        for img in images
+    ]
+
+    # --------------------------------------------------------
+    # SAVE INDIVIDUAL RESULTS
+    # --------------------------------------------------------
+
+    result_folder = os.path.join(
+        OUTPUT_FOLDER,
+        image_name
+    )
+
+    os.makedirs(result_folder, exist_ok=True)
+
+    output_names = [
+        "1_original.jpg",
+        "2_auto_brightness.jpg",
+        "3_gray_world.jpg",
+        "4_red_blue_compensation.jpg",
+        "5_complete_pipeline_CLAHE.jpg"
+    ]
+
+    for img, output_name in zip(images, output_names):
+
+        output_path = os.path.join(
+            result_folder,
+            output_name
+        )
+
+        cv2.imwrite(output_path, img)
+
+    # --------------------------------------------------------
+    # CREATE AND SAVE DASHBOARD
+    # --------------------------------------------------------
+
+    dashboard = create_dashboard(
+        images,
+        metrics_list,
+        times
+    )
+
+    dashboard_path = os.path.join(
+        result_folder,
+        "comparison_dashboard.jpg"
+    )
+
+    cv2.imwrite(
+        dashboard_path,
+        dashboard
+    )
+
+    # --------------------------------------------------------
+    # SAVE METRICS TO CSV
+    # --------------------------------------------------------
+
+    row = [
+        filename,
+        gain
+    ]
+
+    metric_names = [
+        "brightness",
+        "contrast",
+        "blue_mean",
+        "green_mean",
+        "red_mean"
+    ]
+
+    for metrics in metrics_list:
+
+        for metric in metric_names:
+            row.append(metrics[metric])
+
+    row.extend(times)
+
+    csv_writer.writerow(row)
+
+    print(f"Saved results in: {result_folder}")
+    print(f"Total processing time: {total_time:.2f} ms")
+
+    # --------------------------------------------------------
+    # DISPLAY DASHBOARD
+    # --------------------------------------------------------
+
+    cv2.imshow(
+        "Overflow - Underwater Image Enhancement",
+        dashboard
+    )
+
+    print("Press any key to view the next image.")
+    print("Press Q to stop the experiment.")
+
+    key = cv2.waitKey(0) & 0xFF
+
+    if key == ord("q") or key == ord("Q"):
+        return False
+
+    return True
+
+
+# ============================================================
+# 11. MAIN PROGRAM
+# ============================================================
+
+def main():
+
+    # Find all supported image files
+    supported_extensions = (
+        ".jpg",
+        ".jpeg",
+        ".png",
+        ".bmp",
+        ".tif",
+        ".tiff"
+    )
+
+    image_files = sorted([
+        os.path.join(INPUT_FOLDER, filename)
+        for filename in os.listdir(INPUT_FOLDER)
+        if filename.lower().endswith(supported_extensions)
+    ])
+
+    if not image_files:
+
+        print("No images found!")
+        print(f"Please add images to: {INPUT_FOLDER}")
+        return
+
+    print(f"\nFound {len(image_files)} images.")
+
+    csv_path = os.path.join(
+        OUTPUT_FOLDER,
+        f"results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
+    )
+
+    with open(csv_path, "w", newline="") as csv_file:
+
+        csv_writer = csv.writer(csv_file)
+
+        header = [
+            "image_name",
+            "auto_gain"
+        ]
+
+        stages = [
+            "original",
+            "auto_brightness",
+            "gray_world",
+            "red_blue",
+            "complete_pipeline"
+        ]
+
+        metric_names = [
+            "brightness",
+            "contrast",
+            "blue_mean",
+            "green_mean",
+            "red_mean"
+        ]
+
+        for stage in stages:
+
+            for metric in metric_names:
+                header.append(f"{stage}_{metric}")
+
+        header.extend([
+            "auto_brightness_time_ms",
+            "gray_world_time_ms",
+            "red_blue_time_ms",
+            "clahe_time_ms",
+            "total_processing_time_ms"
+        ])
+
+        csv_writer.writerow(header)
+
+        for image_path in image_files:
+
+            continue_processing = process_image(
+                image_path,
+                csv_writer
+            )
+
+            csv_file.flush()
+
+            if not continue_processing:
+                break
+
+    cv2.destroyAllWindows()
+
+    print("\nExperiment completed.")
+    print(f"Results saved in: {OUTPUT_FOLDER}")
+    print(f"Metrics saved in: {csv_path}")
+
+
+# ============================================================
+# 12. RUN PROGRAM
+# ============================================================
+
+if __name__ == "__main__":
+    main()
