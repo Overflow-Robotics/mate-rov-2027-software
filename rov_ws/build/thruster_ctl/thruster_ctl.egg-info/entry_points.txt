@@ -1,0 +1,7 @@
+[console_scripts]
+joy_to_pilot = thruster_ctl.joy_to_pilot:main
+mode_manager = thruster_ctl.mode_manager:main
+orientation_remap = thruster_ctl.orientation_remap:main
+slew_limiter = thruster_ctl.slew_limiter:main
+tam_mixer = thruster_ctl.tam_mixer:main
+

@@ -1,0 +1,56 @@
+[1.178s] Invoking command in '/home/yahiaaymann/rov_ws/src/thruster_ctl': PYTHONPATH=/home/yahiaaymann/rov_ws/build/thruster_ctl/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/thruster_ctl build --build-base /home/yahiaaymann/rov_ws/build/thruster_ctl/build install --record /home/yahiaaymann/rov_ws/build/thruster_ctl/install.log --install-scripts $base/lib/thruster_ctl --single-version-externally-managed install_data
+[1.503s] running egg_info
+[1.504s] creating ../../build/thruster_ctl/thruster_ctl.egg-info
+[1.504s] writing ../../build/thruster_ctl/thruster_ctl.egg-info/PKG-INFO
+[1.505s] writing dependency_links to ../../build/thruster_ctl/thruster_ctl.egg-info/dependency_links.txt
+[1.505s] writing entry points to ../../build/thruster_ctl/thruster_ctl.egg-info/entry_points.txt
+[1.505s] writing requirements to ../../build/thruster_ctl/thruster_ctl.egg-info/requires.txt
+[1.505s] writing top-level names to ../../build/thruster_ctl/thruster_ctl.egg-info/top_level.txt
+[1.505s] writing manifest file '../../build/thruster_ctl/thruster_ctl.egg-info/SOURCES.txt'
+[1.508s] reading manifest file '../../build/thruster_ctl/thruster_ctl.egg-info/SOURCES.txt'
+[1.508s] adding license file 'LICENSE'
+[1.509s] writing manifest file '../../build/thruster_ctl/thruster_ctl.egg-info/SOURCES.txt'
+[1.509s] running build
+[1.510s] running build_py
+[1.510s] creating /home/yahiaaymann/rov_ws/build/thruster_ctl/build
+[1.511s] creating /home/yahiaaymann/rov_ws/build/thruster_ctl/build/lib
+[1.511s] creating /home/yahiaaymann/rov_ws/build/thruster_ctl/build/lib/thruster_ctl
+[1.512s] copying thruster_ctl/slew_limiter.py -> /home/yahiaaymann/rov_ws/build/thruster_ctl/build/lib/thruster_ctl
+[1.513s] copying thruster_ctl/tam_mixer.py -> /home/yahiaaymann/rov_ws/build/thruster_ctl/build/lib/thruster_ctl
+[1.513s] copying thruster_ctl/__init__.py -> /home/yahiaaymann/rov_ws/build/thruster_ctl/build/lib/thruster_ctl
+[1.514s] copying thruster_ctl/joy_to_pilot.py -> /home/yahiaaymann/rov_ws/build/thruster_ctl/build/lib/thruster_ctl
+[1.514s] copying thruster_ctl/orientation_remap.py -> /home/yahiaaymann/rov_ws/build/thruster_ctl/build/lib/thruster_ctl
+[1.515s] copying thruster_ctl/mode_manager.py -> /home/yahiaaymann/rov_ws/build/thruster_ctl/build/lib/thruster_ctl
+[1.515s] running install
+[1.515s] running install_lib
+[1.516s] creating /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl
+[1.516s] copying /home/yahiaaymann/rov_ws/build/thruster_ctl/build/lib/thruster_ctl/slew_limiter.py -> /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl
+[1.516s] copying /home/yahiaaymann/rov_ws/build/thruster_ctl/build/lib/thruster_ctl/tam_mixer.py -> /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl
+[1.516s] copying /home/yahiaaymann/rov_ws/build/thruster_ctl/build/lib/thruster_ctl/__init__.py -> /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl
+[1.516s] copying /home/yahiaaymann/rov_ws/build/thruster_ctl/build/lib/thruster_ctl/joy_to_pilot.py -> /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl
+[1.517s] copying /home/yahiaaymann/rov_ws/build/thruster_ctl/build/lib/thruster_ctl/orientation_remap.py -> /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl
+[1.517s] copying /home/yahiaaymann/rov_ws/build/thruster_ctl/build/lib/thruster_ctl/mode_manager.py -> /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl
+[1.517s] byte-compiling /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl/slew_limiter.py to slew_limiter.cpython-310.pyc
+[1.519s] byte-compiling /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl/tam_mixer.py to tam_mixer.cpython-310.pyc
+[1.520s] byte-compiling /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl/__init__.py to __init__.cpython-310.pyc
+[1.521s] byte-compiling /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl/joy_to_pilot.py to joy_to_pilot.cpython-310.pyc
+[1.522s] byte-compiling /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl/orientation_remap.py to orientation_remap.cpython-310.pyc
+[1.525s] byte-compiling /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl/mode_manager.py to mode_manager.cpython-310.pyc
+[1.527s] running install_data
+[1.528s] creating /home/yahiaaymann/rov_ws/install/thruster_ctl/share/ament_index
+[1.528s] creating /home/yahiaaymann/rov_ws/install/thruster_ctl/share/ament_index/resource_index
+[1.528s] creating /home/yahiaaymann/rov_ws/install/thruster_ctl/share/ament_index/resource_index/packages
+[1.529s] copying resource/thruster_ctl -> /home/yahiaaymann/rov_ws/install/thruster_ctl/share/ament_index/resource_index/packages
+[1.529s] copying package.xml -> /home/yahiaaymann/rov_ws/install/thruster_ctl/share/thruster_ctl
+[1.529s] creating /home/yahiaaymann/rov_ws/install/thruster_ctl/share/thruster_ctl/launch
+[1.530s] copying launch/full.launch.py -> /home/yahiaaymann/rov_ws/install/thruster_ctl/share/thruster_ctl/launch
+[1.530s] running install_egg_info
+[1.534s] Copying ../../build/thruster_ctl/thruster_ctl.egg-info to /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl-0.1.0-py3.10.egg-info
+[1.536s] running install_scripts
+[1.561s] Installing joy_to_pilot script to /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/thruster_ctl
+[1.562s] Installing mode_manager script to /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/thruster_ctl
+[1.562s] Installing orientation_remap script to /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/thruster_ctl
+[1.562s] Installing slew_limiter script to /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/thruster_ctl
+[1.562s] Installing tam_mixer script to /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/thruster_ctl
+[1.563s] writing list of installed files to '/home/yahiaaymann/rov_ws/build/thruster_ctl/install.log'
+[1.599s] Invoked command in '/home/yahiaaymann/rov_ws/src/thruster_ctl' returned '0': PYTHONPATH=/home/yahiaaymann/rov_ws/build/thruster_ctl/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/thruster_ctl build --build-base /home/yahiaaymann/rov_ws/build/thruster_ctl/build install --record /home/yahiaaymann/rov_ws/build/thruster_ctl/install.log --install-scripts $base/lib/thruster_ctl --single-version-externally-managed install_data

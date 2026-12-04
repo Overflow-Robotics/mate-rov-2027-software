@@ -1,0 +1,27 @@
+running egg_info
+writing ../../build/thruster_ctl/thruster_ctl.egg-info/PKG-INFO
+writing dependency_links to ../../build/thruster_ctl/thruster_ctl.egg-info/dependency_links.txt
+writing entry points to ../../build/thruster_ctl/thruster_ctl.egg-info/entry_points.txt
+writing requirements to ../../build/thruster_ctl/thruster_ctl.egg-info/requires.txt
+writing top-level names to ../../build/thruster_ctl/thruster_ctl.egg-info/top_level.txt
+reading manifest file '../../build/thruster_ctl/thruster_ctl.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file '../../build/thruster_ctl/thruster_ctl.egg-info/SOURCES.txt'
+running build
+running build_py
+copying thruster_ctl/joy_to_pilot.py -> /home/yahiaaymann/rov_ws/build/thruster_ctl/build/lib/thruster_ctl
+running install
+running install_lib
+copying /home/yahiaaymann/rov_ws/build/thruster_ctl/build/lib/thruster_ctl/joy_to_pilot.py -> /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl
+byte-compiling /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl/joy_to_pilot.py to joy_to_pilot.cpython-310.pyc
+running install_data
+running install_egg_info
+removing '/home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl-0.1.0-py3.10.egg-info' (and everything under it)
+Copying ../../build/thruster_ctl/thruster_ctl.egg-info to /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl-0.1.0-py3.10.egg-info
+running install_scripts
+Installing joy_to_pilot script to /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/thruster_ctl
+Installing mode_manager script to /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/thruster_ctl
+Installing orientation_remap script to /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/thruster_ctl
+Installing slew_limiter script to /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/thruster_ctl
+Installing tam_mixer script to /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/thruster_ctl
+writing list of installed files to '/home/yahiaaymann/rov_ws/build/thruster_ctl/install.log'

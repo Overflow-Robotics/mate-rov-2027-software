@@ -1,0 +1,4 @@
+[console_scripts]
+sensor_sim = rov_link.sensor_sim:main
+udp_bridge = rov_link.udp_bridge:main
+

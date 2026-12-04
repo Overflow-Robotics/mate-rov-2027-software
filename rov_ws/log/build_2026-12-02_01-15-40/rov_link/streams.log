@@ -1,0 +1,26 @@
+[0.808s] Invoking command in '/home/yahiaaymann/rov_ws/src/rov_link': PYTHONPATH=/home/yahiaaymann/rov_ws/build/rov_link/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/yahiaaymann/rov_ws/install/rov_link/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/rov_link build --build-base /home/yahiaaymann/rov_ws/build/rov_link/build install --record /home/yahiaaymann/rov_ws/build/rov_link/install.log --install-scripts $base/lib/rov_link --single-version-externally-managed install_data
+[1.008s] running egg_info
+[1.008s] writing ../../build/rov_link/rov_link.egg-info/PKG-INFO
+[1.009s] writing dependency_links to ../../build/rov_link/rov_link.egg-info/dependency_links.txt
+[1.010s] writing entry points to ../../build/rov_link/rov_link.egg-info/entry_points.txt
+[1.010s] writing requirements to ../../build/rov_link/rov_link.egg-info/requires.txt
+[1.010s] writing top-level names to ../../build/rov_link/rov_link.egg-info/top_level.txt
+[1.011s] reading manifest file '../../build/rov_link/rov_link.egg-info/SOURCES.txt'
+[1.011s] adding license file 'LICENSE'
+[1.012s] writing manifest file '../../build/rov_link/rov_link.egg-info/SOURCES.txt'
+[1.012s] running build
+[1.012s] running build_py
+[1.013s] copying rov_link/udp_bridge.py -> /home/yahiaaymann/rov_ws/build/rov_link/build/lib/rov_link
+[1.013s] running install
+[1.013s] running install_lib
+[1.015s] copying /home/yahiaaymann/rov_ws/build/rov_link/build/lib/rov_link/udp_bridge.py -> /home/yahiaaymann/rov_ws/install/rov_link/lib/python3.10/site-packages/rov_link
+[1.016s] byte-compiling /home/yahiaaymann/rov_ws/install/rov_link/lib/python3.10/site-packages/rov_link/udp_bridge.py to udp_bridge.cpython-310.pyc
+[1.019s] running install_data
+[1.020s] running install_egg_info
+[1.022s] removing '/home/yahiaaymann/rov_ws/install/rov_link/lib/python3.10/site-packages/rov_link-0.1.0-py3.10.egg-info' (and everything under it)
+[1.022s] Copying ../../build/rov_link/rov_link.egg-info to /home/yahiaaymann/rov_ws/install/rov_link/lib/python3.10/site-packages/rov_link-0.1.0-py3.10.egg-info
+[1.025s] running install_scripts
+[1.048s] Installing sensor_sim script to /home/yahiaaymann/rov_ws/install/rov_link/lib/rov_link
+[1.048s] Installing udp_bridge script to /home/yahiaaymann/rov_ws/install/rov_link/lib/rov_link
+[1.048s] writing list of installed files to '/home/yahiaaymann/rov_ws/build/rov_link/install.log'
+[1.082s] Invoked command in '/home/yahiaaymann/rov_ws/src/rov_link' returned '0': PYTHONPATH=/home/yahiaaymann/rov_ws/build/rov_link/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/yahiaaymann/rov_ws/install/rov_link/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/rov_link build --build-base /home/yahiaaymann/rov_ws/build/rov_link/build install --record /home/yahiaaymann/rov_ws/build/rov_link/install.log --install-scripts $base/lib/rov_link --single-version-externally-managed install_data
