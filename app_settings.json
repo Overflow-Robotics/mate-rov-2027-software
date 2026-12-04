@@ -1,0 +1,51 @@
+{
+  "_help": "Edit the values, save, and restart app.py. Anything you leave out uses the default. Values marked CHECK are guesses: replace them with yours.",
+
+  "cube": {
+    "connection": "COM8",
+    "_connection_help": "CHECK. A serial port ('COM8' on Windows, '/dev/ttyACM0' on Linux) or a network address like 'udpin:0.0.0.0:14550'.",
+    "baud": 115200,
+    "retry_s": 2,
+    "lost_s": 5
+  },
+
+  "joystick": {
+    "rate_hz": 50,
+    "disarm_without_joystick": true,
+    "_disarm_help": "true = while no joystick is plugged in the vehicle is kept disarmed (safety). Set false only for bench tests without a joystick."
+  },
+
+  "web": {
+    "host": "0.0.0.0",
+    "_host_help": "0.0.0.0 = other computers on the network can open the dashboard too. 127.0.0.1 = only this computer.",
+    "port": 5000
+  },
+
+  "jetson": {
+    "port": 22,
+    "key_file": "",
+    "_login_help": "Host, username and password default to the Jetson values in app.py. Override them here if needed; the same password is used for sudo.",
+
+    "start_cmd": "bash ~/start_all.sh",
+    "stop_cmd": "pkill -INT -f '[s]tart_all.sh' >/dev/null 2>&1 || true; pkill -INT -f '[u]streamer' >/dev/null 2>&1 || true; pkill -INT -f '[f]fmpeg' >/dev/null 2>&1 || true",
+    "check_cmd": "pgrep -f '[s]tart_all.sh'",
+    "_cmd_help": "start_cmd runs in an interactive SSH shell like ssh.py. Stop sends Ctrl+C, then runs stop_cmd through a separate SSH command to stop spawned camera processes.",
+
+    "temps_cmd": "for z in /sys/class/thermal/thermal_zone*; do [ -e \"$z/temp\" ] && [ -e \"$z/type\" ] || continue; t=$(cat \"$z/type\"); case \"$t\" in cpu-thermal|gpu-thermal|CPU-therm|GPU-therm) echo \"$t $(cat \"$z/temp\")\";; esac; done",
+    "_temps_help": "The CPU and GPU temperature command prints sensor name and millidegrees; readings update immediately after SSH connects and then every second.",
+
+    "fan_auto_cmd": "found=0; for f in /sys/class/hwmon/hwmon*/temp_control /sys/devices/pwm-fan/temp_control; do [ -e \"$f\" ] || continue; echo 1 > \"$f\" || exit 1; found=1; done; if [ \"$found\" -eq 0 ]; then for f in /sys/class/hwmon/hwmon*/pwm1_enable; do [ -e \"$f\" ] || continue; echo 2 > \"$f\" || exit 1; found=1; done; fi; service=0; if systemctl cat nvfancontrol.service >/dev/null 2>&1; then systemctl start nvfancontrol.service || exit 1; service=1; fi; [ \"$found\" -eq 1 ] || [ \"$service\" -eq 1 ] || { echo 'No supported automatic fan control interface found' >&2; exit 1; }; echo 'Jetson automatic fan control enabled'",
+    "fan_max_cmd": "if systemctl cat nvfancontrol.service >/dev/null 2>&1; then systemctl stop nvfancontrol.service || exit 1; fi; jetson_clocks --fan >/dev/null 2>&1 || true; found=0; for f in /sys/class/hwmon/hwmon*/temp_control /sys/devices/pwm-fan/temp_control; do [ -e \"$f\" ] || continue; echo 0 > \"$f\" || exit 1; done; for f in /sys/class/hwmon/hwmon*/pwm1; do [ -e \"$f\" ] || continue; enable=\"${f}_enable\"; if [ -e \"$enable\" ]; then echo 1 > \"$enable\" || exit 1; fi; echo {pwm} > \"$f\" || exit 1; found=1; done; for f in /sys/devices/pwm-fan/target_pwm; do [ -e \"$f\" ] || continue; echo {pwm} > \"$f\" || exit 1; found=1; done; [ \"$found\" -eq 1 ] || { echo 'No supported manual fan control interface found' >&2; exit 1; }; echo 'Maximum fan speed enabled (PWM {pwm}/255)'",
+    "_fan_help": "Auto enables temp_control, pwm1_enable=2, or nvfancontrol when available. Maximum stops nvfancontrol and sets PWM 255, including the legacy target_pwm path.",
+
+    "camera_ports": [8081, 8082, 8083, 8084],
+    "camera_stream_path": "/stream",
+    "_camera_help": "The dashboard connects camera streams directly at http://host:port/stream. Change these if your stream ports or path differ.",
+    "auto_connect": true,
+    "auto_start_cameras": true,
+    "auto_retry_s": 3,
+
+    "poll_s": 1,
+    "connect_timeout_s": 6
+  }
+}
