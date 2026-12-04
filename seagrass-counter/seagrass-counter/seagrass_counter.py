@@ -17,6 +17,7 @@ Pipeline
     5. multi-frame voting for the live (underwater) image
 
 Usage
+    python seagrass_counter.py --snap                     # take PRIOR and CURRENT photos with the camera, then detect
     python seagrass_counter.py --live                     # live camera preview (P / C / R / Q keys)
     python seagrass_counter.py prior.jpg current.jpg
     python seagrass_counter.py prior.jpg --cam 0          # live camera for current
@@ -344,18 +345,22 @@ class LiveSession:
         return out
 
     def cell_view(self, res):
-        """Flattened grid: red dot = counted green, blue dot = white, orange box = unsure."""
-        if res is None:
-            return np.zeros((500, 500, 3), np.uint8)
-        v = res["warped"].copy()
-        for r in range(GRID):
-            for c in range(GRID):
-                cx, cy = c * CELL + CELL // 2, r * CELL + CELL // 2
-                cv2.circle(v, (cx, cy), 9, (0, 0, 255) if res["grid"][r, c] else (255, 0, 0), -1)
-                if res["margin"][r, c] < 0.25:
-                    cv2.rectangle(v, (c * CELL + 3, r * CELL + 3),
-                                  ((c + 1) * CELL - 3, (r + 1) * CELL - 3), (0, 165, 255), 2)
-        return cv2.resize(v, (500, 500))
+        return draw_cells(res)
+
+
+def draw_cells(res):
+    """Flattened grid: red dot = counted green, blue dot = white, orange box = unsure."""
+    if res is None:
+        return np.zeros((500, 500, 3), np.uint8)
+    v = res["warped"].copy()
+    for r in range(GRID):
+        for c in range(GRID):
+            cx, cy = c * CELL + CELL // 2, r * CELL + CELL // 2
+            cv2.circle(v, (cx, cy), 9, (0, 0, 255) if res["grid"][r, c] else (255, 0, 0), -1)
+            if res["margin"][r, c] < 0.25:
+                cv2.rectangle(v, (c * CELL + 3, r * CELL + 3),
+                              ((c + 1) * CELL - 3, (r + 1) * CELL - 3), (0, 165, 255), 2)
+    return cv2.resize(v, (500, 500))
 
 
 def live(cam_index=0):
@@ -381,6 +386,157 @@ def live(cam_index=0):
                 break
             if k != 255:
                 sess.press(chr(k), frame)
+    finally:
+        cap.release()
+        cv2.destroyAllWindows()
+
+
+# ----------------------------------------------------------------------------
+# 4c. Snapshot mode: take PRIOR and CURRENT photos from the camera, then detect
+# ----------------------------------------------------------------------------
+PHOTO_FILES = {"prior": "prior_photo.png", "current": "current_photo.png"}
+
+
+def take_photo(cap, n=12, discard=4):
+    """Take ONE photo: throw away stale buffered frames, grab n, keep the sharpest."""
+    for _ in range(discard):
+        cap.read()
+    frames = []
+    for _ in range(n):
+        ok, f = cap.read()
+        if ok:
+            frames.append(f)
+    return max(frames, key=sharpness) if frames else None
+
+
+def analyze_pair(prior_img, cur_img, manual=False, save=True):
+    """Run detection on two images. Prints the sentence for the judge.
+    Returns (message, prior_res, cur_res, annotated_prior, annotated_current) or None."""
+    prior = count_from_frames([prior_img], manual)
+    cur = count_from_frames([cur_img], manual)
+    if prior is None or cur is None:
+        which = "prior" if prior is None else "current"
+        print(f"grid not found in the {which} photo - retake it or press M to click the corners")
+        return None
+    for w in confidence_warnings(prior, "prior") + confidence_warnings(cur, "current"):
+        print("WARNING:", w)
+    msg = message(prior["count"], cur["count"])
+    print("\n>>> TELL THE JUDGE:", msg)
+    grown, lost, rot = changed_cells(prior["grid"], cur["grid"])
+    print(f"(cell view, rotation {rot * 90} deg) white->green: {int(grown.sum())}, "
+          f"green->white: {int(lost.sum())}")
+    pa = annotate(prior_img, prior, "prior")
+    ca = annotate(cur_img, cur, "current")
+    if save:
+        cv2.imwrite("prior_annotated.png", pa)
+        cv2.imwrite("current_annotated.png", ca)
+    return msg, prior, cur, pa, ca
+
+
+def result_board(msg, prior, cur, pa, ca, h=360):
+    """One picture: banner, both annotated photos, both flattened cell views."""
+    def fit(im):
+        return cv2.resize(im, (int(im.shape[1] * h / im.shape[0]), h))
+
+    def pad_to(im, w):
+        extra = w - im.shape[1]
+        return np.pad(im, ((0, 0), (extra // 2, extra - extra // 2), (0, 0)))
+
+    top = np.hstack([fit(pa), fit(ca)])
+    cells = np.hstack([cv2.resize(draw_cells(prior), (h, h)), cv2.resize(draw_cells(cur), (h, h))])
+    width = max(top.shape[1], cells.shape[1], 700)
+    banner = np.zeros((56, width, 3), np.uint8)
+    cv2.putText(banner, msg, (10, 38), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 255), 2)
+    return np.vstack([banner, pad_to(top, width), pad_to(cells, width)])
+
+
+class SnapSession:
+    """Keeps the two saved photos and analyses them (headless-testable)."""
+
+    def __init__(self):
+        self.saved = {}
+        self.status = "Aim at the grid. P = take PRIOR photo, C = take CURRENT photo"
+
+    def store(self, name, img):
+        cv2.imwrite(PHOTO_FILES[name], img)
+        self.saved[name] = PHOTO_FILES[name]
+        self.status = f"Saved {PHOTO_FILES[name]}"
+
+    def ready(self):
+        return "prior" in self.saved and "current" in self.saved
+
+    def analyze(self, manual=False):
+        """Detect on the photos exactly as saved on disk."""
+        prior_img = cv2.imread(self.saved["prior"])
+        cur_img = cv2.imread(self.saved["current"])
+        out = analyze_pair(prior_img, cur_img, manual)
+        if out is None:
+            self.status = "Grid not found - retake the photo, or press M to click the corners"
+            return None
+        msg, prior, cur, pa, ca = out
+        self.status = msg
+        return result_board(msg, prior, cur, pa, ca)
+
+    def reset(self):
+        self.saved.clear()
+        self.status = "Reset. P = take PRIOR photo, C = take CURRENT photo"
+
+
+def snap(cam_index=0):
+    backend = cv2.CAP_DSHOW if sys.platform.startswith("win") else cv2.CAP_ANY
+    cap = cv2.VideoCapture(cam_index, backend)
+    if not cap.isOpened():
+        sys.exit(f"cannot open camera {cam_index} - try --cam 1")
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+    sess = SnapSession()
+    quad, tick = None, 0
+    try:
+        while True:
+            ok, frame = cap.read()
+            if not ok:
+                continue
+            tick += 1
+            if tick % 4 == 1:                       # cheap aiming aid, not every frame
+                q, _ = find_grid(frame)
+                quad = q
+            view = frame.copy()
+            if quad is not None:
+                cv2.polylines(view, [order_corners(quad).astype(np.int32)], True, (0, 0, 255), 2)
+            for i, name in enumerate(("prior", "current")):
+                mark = "taken" if name in sess.saved else "-"
+                cv2.putText(view, f"{name.upper()}: {mark}", (10, 30 + 28 * i),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
+            cv2.putText(view, sess.status, (10, view.shape[0] - 40),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 0), 2)
+            cv2.putText(view, "P prior photo | C current photo | M manual corners | R reset | Q quit",
+                        (10, view.shape[0] - 12), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (200, 200, 200), 1)
+            cv2.imshow("camera", view)
+
+            k = cv2.waitKey(1) & 0xFF
+            if k in (27, ord("q"), ord("Q")):
+                break
+            if k in (ord("p"), ord("P"), ord("c"), ord("C")):
+                name = "prior" if chr(k).lower() == "p" else "current"
+                img = take_photo(cap)
+                if img is None:
+                    sess.status = "Camera gave no frame - try again"
+                    continue
+                sess.store(name, img)
+                if sess.ready():
+                    board = sess.analyze()
+                    if board is not None:
+                        cv2.imshow("RESULT", board)
+            elif k in (ord("m"), ord("M")) and sess.ready():
+                board = sess.analyze(manual=True)
+                if board is not None:
+                    cv2.imshow("RESULT", board)
+            elif k in (ord("r"), ord("R")):
+                sess.reset()
+                try:
+                    cv2.destroyWindow("RESULT")
+                except cv2.error:
+                    pass
     finally:
         cap.release()
         cv2.destroyAllWindows()
@@ -450,10 +606,15 @@ def main():
     ap.add_argument("--manual", action="store_true", help="click the 4 corners yourself")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--live", action="store_true", help="live camera preview with P/C/R/Q keys")
+    ap.add_argument("--snap", action="store_true",
+                    help="take PRIOR and CURRENT photos with the camera, then detect on them")
     a = ap.parse_args()
 
     if a.selftest:
         sys.exit(0 if selftest() else 1)
+    if a.snap:
+        snap(a.cam if a.cam is not None else 0)
+        return
     if a.live:
         live(a.cam if a.cam is not None else 0)
         return
