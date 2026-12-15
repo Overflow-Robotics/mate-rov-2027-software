@@ -1,0 +1,37 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+build/
+dist/
+
+# --- Tools / editors ---
+.vscode/
+.idea/
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- OS junk ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Secrets / per-machine config (if you add any later) ---
+.env
+*.local.json
+
+# --- ROV run output (large, regenerated, or specific to one dive) ---
+*.tlog
+*.bin
+*.log
+logs/
+recordings/
+*.mp4
+*.avi
+*.mkv
+screenshots/
