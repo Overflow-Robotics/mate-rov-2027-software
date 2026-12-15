@@ -1,0 +1,7 @@
+# requirements.txt
+pymavlink>=2.4.41   # cube.py, joy_cube_test.py (MAVLink to the Orange Cube)
+pygame>=2.5         # joy_main.py (joystick input)
+
+# Uncomment if app.py uses Flask:
+flask>=3.0
+paramiko
