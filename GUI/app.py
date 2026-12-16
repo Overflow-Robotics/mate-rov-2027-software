@@ -41,7 +41,7 @@ DEFAULTS = {
     "jetson": {"host": "192.168.137.132", "port": 22, "user": "jet", "password": "jet", "key_file": "",
                "start_cmd": "", "stop_cmd": "", "check_cmd": "", "temps_cmd": "",
                "fan_auto_cmd": "", "fan_manual_cmd": "",
-               "camera_ports": [8081, 8082, 8083, 8084], "camera_stream_path": "/stream",
+               "camera_ports": [8081, 8082, 8083], "camera_stream_path": "/stream",
                "auto_connect": True, "auto_start_cameras": True, "auto_retry_s": 3,
                "poll_s": 1, "connect_timeout_s": 6},
 }
