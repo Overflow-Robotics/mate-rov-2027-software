@@ -34,6 +34,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 APP_SETTINGS_FILE = os.path.join(HERE, "app_settings.json")
 STATIC_DIR = os.path.join(HERE, "static")
 
+#okay so now we have a problem that the dashboard sends commands to the rov and the camera system opens and works well but it can't pull the streams to the dashboard 
+#i think it's a problem with the ports but when i changed the cameras i saved the same links they were steaming on 
+# http://192.168.137.132:8081/stream
+# http://192.168.137.132:8082/stream
+# http://192.168.137.132:8083/stream
+
 DEFAULTS = {
     "cube": {"connection": "COM8", "baud": 115200, "retry_s": 2, "lost_s": 5},
     "joystick": {"rate_hz": 50, "disarm_without_joystick": True},
