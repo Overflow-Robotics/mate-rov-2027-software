@@ -1,0 +1,13 @@
+Metadata-Version: 2.1
+Name: thruster-ctl
+Version: 0.1.0
+Summary: ROV control stack: pilot input, camera modes, mode manager, TAM, soft-start
+Home-page: UNKNOWN
+Maintainer: rov
+Maintainer-email: rov@example.com
+License: MIT
+Platform: UNKNOWN
+License-File: LICENSE
+
+UNKNOWN
+

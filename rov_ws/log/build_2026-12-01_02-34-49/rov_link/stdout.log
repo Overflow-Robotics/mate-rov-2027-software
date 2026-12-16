@@ -1,0 +1,24 @@
+running egg_info
+writing ../../build/rov_link/rov_link.egg-info/PKG-INFO
+writing dependency_links to ../../build/rov_link/rov_link.egg-info/dependency_links.txt
+writing entry points to ../../build/rov_link/rov_link.egg-info/entry_points.txt
+writing requirements to ../../build/rov_link/rov_link.egg-info/requires.txt
+writing top-level names to ../../build/rov_link/rov_link.egg-info/top_level.txt
+reading manifest file '../../build/rov_link/rov_link.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file '../../build/rov_link/rov_link.egg-info/SOURCES.txt'
+running build
+running build_py
+copying rov_link/udp_bridge.py -> /home/yahiaaymann/rov_ws/build/rov_link/build/lib/rov_link
+running install
+running install_lib
+copying /home/yahiaaymann/rov_ws/build/rov_link/build/lib/rov_link/udp_bridge.py -> /home/yahiaaymann/rov_ws/install/rov_link/lib/python3.10/site-packages/rov_link
+byte-compiling /home/yahiaaymann/rov_ws/install/rov_link/lib/python3.10/site-packages/rov_link/udp_bridge.py to udp_bridge.cpython-310.pyc
+running install_data
+running install_egg_info
+removing '/home/yahiaaymann/rov_ws/install/rov_link/lib/python3.10/site-packages/rov_link-0.1.0-py3.10.egg-info' (and everything under it)
+Copying ../../build/rov_link/rov_link.egg-info to /home/yahiaaymann/rov_ws/install/rov_link/lib/python3.10/site-packages/rov_link-0.1.0-py3.10.egg-info
+running install_scripts
+Installing sensor_sim script to /home/yahiaaymann/rov_ws/install/rov_link/lib/rov_link
+Installing udp_bridge script to /home/yahiaaymann/rov_ws/install/rov_link/lib/rov_link
+writing list of installed files to '/home/yahiaaymann/rov_ws/build/rov_link/install.log'

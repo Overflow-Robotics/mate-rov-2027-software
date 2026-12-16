@@ -1,0 +1,29 @@
+[0.784s] Invoking command in '/home/yahiaaymann/rov_ws/src/thruster_ctl': PYTHONPATH=/home/yahiaaymann/rov_ws/build/thruster_ctl/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/thruster_ctl build --build-base /home/yahiaaymann/rov_ws/build/thruster_ctl/build install --record /home/yahiaaymann/rov_ws/build/thruster_ctl/install.log --install-scripts $base/lib/thruster_ctl --single-version-externally-managed install_data
+[0.968s] running egg_info
+[0.969s] writing ../../build/thruster_ctl/thruster_ctl.egg-info/PKG-INFO
+[0.978s] writing dependency_links to ../../build/thruster_ctl/thruster_ctl.egg-info/dependency_links.txt
+[0.979s] writing entry points to ../../build/thruster_ctl/thruster_ctl.egg-info/entry_points.txt
+[0.979s] writing requirements to ../../build/thruster_ctl/thruster_ctl.egg-info/requires.txt
+[0.979s] writing top-level names to ../../build/thruster_ctl/thruster_ctl.egg-info/top_level.txt
+[0.981s] reading manifest file '../../build/thruster_ctl/thruster_ctl.egg-info/SOURCES.txt'
+[0.982s] adding license file 'LICENSE'
+[0.983s] writing manifest file '../../build/thruster_ctl/thruster_ctl.egg-info/SOURCES.txt'
+[0.983s] running build
+[0.983s] running build_py
+[0.984s] copying thruster_ctl/joy_to_pilot.py -> /home/yahiaaymann/rov_ws/build/thruster_ctl/build/lib/thruster_ctl
+[0.984s] running install
+[0.984s] running install_lib
+[0.986s] copying /home/yahiaaymann/rov_ws/build/thruster_ctl/build/lib/thruster_ctl/joy_to_pilot.py -> /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl
+[0.987s] byte-compiling /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl/joy_to_pilot.py to joy_to_pilot.cpython-310.pyc
+[0.989s] running install_data
+[0.989s] running install_egg_info
+[0.993s] removing '/home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl-0.1.0-py3.10.egg-info' (and everything under it)
+[0.993s] Copying ../../build/thruster_ctl/thruster_ctl.egg-info to /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages/thruster_ctl-0.1.0-py3.10.egg-info
+[0.995s] running install_scripts
+[1.014s] Installing joy_to_pilot script to /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/thruster_ctl
+[1.015s] Installing mode_manager script to /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/thruster_ctl
+[1.015s] Installing orientation_remap script to /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/thruster_ctl
+[1.015s] Installing slew_limiter script to /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/thruster_ctl
+[1.015s] Installing tam_mixer script to /home/yahiaaymann/rov_ws/install/thruster_ctl/lib/thruster_ctl
+[1.015s] writing list of installed files to '/home/yahiaaymann/rov_ws/build/thruster_ctl/install.log'
+[1.048s] Invoked command in '/home/yahiaaymann/rov_ws/src/thruster_ctl' returned '0': PYTHONPATH=/home/yahiaaymann/rov_ws/build/thruster_ctl/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/yahiaaymann/rov_ws/install/thruster_ctl/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/thruster_ctl build --build-base /home/yahiaaymann/rov_ws/build/thruster_ctl/build install --record /home/yahiaaymann/rov_ws/build/thruster_ctl/install.log --install-scripts $base/lib/thruster_ctl --single-version-externally-managed install_data
